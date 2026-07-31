@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Churros — A Very Good Dog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E3;
+    --gold:#E8A94D;
+    --gold-dark:#C9822E;
+    --gold-deep:#9C5F1F;
+    --forest:#233A31;
+    --forest-2:#2F4B40;
+    --forest-3:#3E5F51;
+    --sky:#BFE1E8;
+    --brown:#4A2E1B;
+    --coral:#FF8A65;
+    --paper:#F7EFDD;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, var(--forest-3), var(--forest) 60%);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--coral); color:var(--forest);}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--sky);
+    opacity:.85;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:5rem 1.5rem 3rem;
+    position:relative;
+  }
+  .hero h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:clamp(3rem, 11vw, 7rem);
+    line-height:.95;
+    margin:.4rem 0 .2rem;
+    color:var(--gold);
+    text-shadow: 0 6px 0 var(--gold-deep);
+  }
+  .hero p.tag{
+    max-width:32ch;
+    font-size:1.05rem;
+    color:var(--paper);
+    opacity:.85;
+    margin:0 0 2.2rem;
+  }
+
+  .stage{
+    position:relative;
+    width:min(92vw,460px);
+    aspect-ratio:1/1;
+    margin-bottom:1.6rem;
+  }
+  #dogSvg{width:100%;height:100%;cursor:pointer;user-select:none; touch-action:manipulation;}
+  #dogSvg *{transform-box:fill-box;}
+
+  .hint{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.75rem;
+    color:var(--sky);
+    opacity:.7;
+    margin-top:-.6rem;
+  }
+
+  .speech{
+    position:absolute;
+    top:2%;
+    left:50%;
+    transform:translate(-50%,-10px);
+    background:var(--paper);
+    color:var(--forest);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    padding:.5rem 1rem;
+    border-radius:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    white-space:nowrap;
+  }
+  .speech::after{
+    content:"";
+    position:absolute;
+    bottom:-8px; left:32px;
+    border-width:8px 8px 0 0;
+    border-style:solid;
+    border-color:var(--paper) transparent transparent transparent;
+  }
+  .speech.show{opacity:1; transform:translate(-50%,0);}
+
+  .heart{
+    position:absolute;
+    font-size:1.4rem;
+    pointer-events:none;
+    animation:floatUp 1.1s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{opacity:1; transform:translate(0,0) scale(.6);}
+    100%{opacity:0; transform:translate(var(--dx,0px),-90px) scale(1.2);}
+  }
+
+  /* meter */
+  .meter-wrap{
+    width:min(92vw,340px);
+    margin-top:.4rem;
+  }
+  .meter-label{
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;
+    color:var(--sky);
+    margin-bottom:.35rem;
+  }
+  .meter{
+    height:12px;
+    border-radius:20px;
+    background:rgba(255,255,255,.12);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  .meter-fill{
+    height:100%;
+    width:55%;
+    border-radius:20px;
+    background:linear-gradient(90deg, var(--coral), var(--gold));
+    transition:width .5s cubic-bezier(.3,1.4,.5,1);
+  }
+
+  .controls{
+    display:flex;
+    gap:.7rem;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-top:1.6rem;
+  }
+  button.action{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    padding:.75rem 1.3rem;
+    border-radius:999px;
+    border:2px solid transparent;
+    background:var(--gold);
+    color:var(--forest);
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    box-shadow:0 4px 0 var(--gold-deep);
+  }
+  button.action:hover{transform:translateY(-2px);}
+  button.action:active{transform:translateY(2px); box-shadow:0 1px 0 var(--gold-deep);}
+  button.action.secondary{
+    background:transparent;
+    color:var(--sky);
+    border-color:var(--sky);
+    box-shadow:none;
+  }
+  button.action.secondary:active{transform:translateY(1px);}
+  button.action:focus-visible, a:focus-visible{outline:3px solid var(--sky); outline-offset:2px;}
+
+  /* ---------- STATS ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:rgba(255,255,255,.12);
+    border-top:1px solid rgba(255,255,255,.12);
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .stat{
+    background:var(--forest);
+    padding:2rem 1rem;
+    text-align:center;
+  }
+  .stat .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:clamp(1.6rem,4vw,2.4rem);
+    color:var(--gold);
+    font-weight:500;
+  }
+  .stat .lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--sky);
+    opacity:.75;
+    margin-top:.3rem;
+  }
+
+  /* ---------- ABOUT ---------- */
+  section{padding:5rem 1.5rem; max-width:1000px; margin:0 auto;}
+  .section-head{text-align:center; margin-bottom:2.6rem;}
+  .section-head h2{
+    font-family:'Baloo 2',sans-serif;
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    color:var(--cream);
+    margin:.3rem 0 0;
+  }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:1rem;
+  }
+  .card{
+    background:var(--forest-2);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+    padding:1.4rem 1.3rem;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .card:hover{transform:translateY(-4px); background:var(--forest-3);}
+  .card .ico{font-size:1.6rem;}
+  .card h3{
+    font-family:'Baloo 2',sans-serif;
+    color:var(--gold);
+    margin:.6rem 0 .3rem;
+    font-size:1.1rem;
+  }
+  .card p{
+    margin:0; font-size:.9rem; color:var(--paper); opacity:.8; line-height:1.5;
+  }
+
+  /* ---------- FETCH GAME ---------- */
+  .yard{
+    position:relative;
+    height:140px;
+    border-radius:20px;
+    background:linear-gradient(180deg, var(--forest-3), var(--forest-2));
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);
+    margin-top:1.2rem;
+  }
+  .ball{
+    position:absolute;
+    bottom:18px; left:20px;
+    width:26px; height:26px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe0a3, var(--coral) 70%);
+    box-shadow:0 3px 6px rgba(0,0,0,.3);
+  }
+  .runner{
+    position:absolute;
+    bottom:14px; left:70px;
+    font-size:2.4rem;
+    transform:scaleX(1);
+  }
+  .yard-hint{
+    position:absolute; top:8px; left:14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;
+    color:var(--sky);
+    opacity:.6;
+  }
+
+  /* ---------- TREATS ---------- */
+  .treat-row{
+    display:flex;
+    align-items:center;
+    gap:1.4rem;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-top:1rem;
+  }
+  .jar{
+    font-size:3rem;
+    cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .jar:hover{transform:scale(1.08) rotate(-4deg);}
+  .jar:active{transform:scale(.95);}
+  .flying-treat{
+    position:fixed;
+    font-size:1.6rem;
+    pointer-events:none;
+    z-index:50;
+    transition:top .55s ease-in, left .55s ease-in, transform .55s ease-in;
+  }
+
+  /* ---------- COMFORT ---------- */
+  .comfort{
+    max-width:760px;
+    margin:0 auto;
+    padding:4.5rem 1.5rem;
+  }
+  .comfort-card{
+    background:linear-gradient(160deg, var(--forest-2), var(--forest-3));
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:24px;
+    padding:2.6rem 2rem;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .comfort-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(320px 160px at 50% 0%, rgba(232,169,77,.18), transparent 70%);
+    pointer-events:none;
+  }
+  .comfort-card .ico{
+    font-size:2rem;
+    margin-bottom:.6rem;
+  }
+  .comfort-card h2{
+    font-family:'Baloo 2',sans-serif;
+    color:var(--gold);
+    font-size:clamp(1.5rem,3.6vw,2rem);
+    margin:0 0 1rem;
+  }
+  .comfort-card p{
+    font-size:1.02rem;
+    line-height:1.75;
+    color:var(--paper);
+    opacity:.92;
+    max-width:52ch;
+    margin:0 auto .9rem;
+  }
+  .comfort-card p:last-of-type{margin-bottom:0;}
+  .comfort-signature{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;
+    letter-spacing:.08em;
+    color:var(--sky);
+    opacity:.65;
+    margin-top:1.6rem;
+  }
+
+  footer{
+    text-align:center;
+    padding:3rem 1.5rem 4rem;
+  }
+  footer p{
+    font-family:'Baloo 2',sans-serif;
+    color:var(--gold);
+    font-size:1.15rem;
+    max-width:30ch;
+    margin:0 auto;
+  }
+  footer span{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;
+    color:var(--sky);
+    opacity:.6;
+    margin-top:.8rem;
+    letter-spacing:.08em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001s !important; transition-duration:.001s !important;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <p class="eyebrow">Est. one very good boy</p>
+  <h1>Churros</h1>
+  <p class="tag">Golden retriever. Professional stick tester. Click him — he's very responsive.</p>
+
+  <div class="stage">
+    <svg id="dogSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An illustrated golden retriever you can pet">
+      <!-- shadow -->
+      <ellipse cx="200" cy="352" rx="120" ry="16" fill="#000" opacity="0.18"/>
+
+      <!-- tail -->
+      <g id="tail" style="transform-origin:170px 250px;">
+        <path d="M170 250 C 110 235, 90 190, 115 155 C 130 175, 140 210, 175 235 Z" fill="var(--gold-dark)"/>
+      </g>
+
+      <!-- back legs -->
+      <ellipse cx="140" cy="330" rx="20" ry="34" fill="var(--gold-dark)"/>
+      <ellipse cx="260" cy="330" rx="20" ry="34" fill="var(--gold-dark)"/>
+
+      <!-- body -->
+      <ellipse cx="200" cy="270" rx="105" ry="90" fill="var(--gold)"/>
+      <ellipse cx="200" cy="300" rx="70" ry="45" fill="var(--cream)" opacity="0.9"/>
+
+      <!-- front legs / paws -->
+      <rect x="150" y="300" width="26" height="55" rx="13" fill="var(--gold)"/>
+      <rect x="224" y="300" width="26" height="55" rx="13" fill="var(--gold)"/>
+      <ellipse cx="163" cy="356" rx="17" ry="9" fill="var(--cream)"/>
+      <ellipse cx="237" cy="356" rx="17" ry="9" fill="var(--cream)"/>
+
+      <!-- head group -->
+      <g id="head" style="transform-origin:200px 180px;">
+        <!-- ears -->
+        <g id="earL" style="transform-origin:130px 150px;">
+          <path d="M130 150 C 95 150, 80 210, 108 240 C 128 220, 138 180, 130 150 Z" fill="var(--gold-dark)"/>
+        </g>
+        <g id="earR" style="transform-origin:270px 150px;">
+          <path d="M270 150 C 305 150, 320 210, 292 240 C 272 220, 262 180, 270 150 Z" fill="var(--gold-dark)"/>
+        </g>
+
+        <!-- head -->
+        <circle cx="200" cy="185" r="92" fill="var(--gold)"/>
+        <ellipse cx="200" cy="215" rx="55" ry="45" fill="var(--cream)"/>
+
+        <!-- eyes -->
+        <circle cx="172" cy="175" r="8" fill="var(--brown)"/>
+        <circle cx="228" cy="175" r="8" fill="var(--brown)"/>
+        <circle cx="174.5" cy="172" r="2.4" fill="#fff"/>
+        <circle cx="230.5" cy="172" r="2.4" fill="#fff"/>
+
+        <!-- brows for expression -->
+        <path id="browL" d="M160 160 Q172 152 186 160" stroke="var(--gold-deep)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path id="browR" d="M214 160 Q228 152 240 160" stroke="var(--gold-deep)" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- snout -->
+        <ellipse cx="200" cy="215" rx="30" ry="22" fill="var(--cream)"/>
+        <ellipse cx="200" cy="205" rx="16" ry="12" fill="var(--brown)"/>
+        <path d="M200 217 L200 226" stroke="var(--brown)" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- mouth -->
+        <path id="mouth" d="M182 226 Q200 236 218 226" stroke="var(--brown)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+        <!-- tongue -->
+        <path id="tongue" d="M195 232 Q200 255 205 232 Z" fill="#F28B9D" opacity="0" />
+      </g>
+    </svg>
+
+    <div class="speech" id="speech">Woof!</div>
+  </div>
+
+  <p class="hint">tap the dog to give pets · try the buttons below</p>
+
+  <div class="meter-wrap">
+    <div class="meter-label"><span>MOOD</span><span id="moodWord">CONTENT</span></div>
+    <div class="meter"><div class="meter-fill" id="moodFill"></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="action" id="barkBtn">🔊 Bark</button>
+    <button class="action" id="treatBtnHero">🦴 Give Treat</button>
+    <button class="action secondary" id="fetchBtnHero">🎾 Play Fetch</button>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="num" id="petCount">0</div><div class="lbl">Belly Rubs</div></div>
+  <div class="stat"><div class="num" id="treatCount">0</div><div class="lbl">Treats Given</div></div>
+  <div class="stat"><div class="num" id="fetchCount">0</div><div class="lbl">Fetches Played</div></div>
+</div>
+
+<section id="about">
+  <div class="section-head">
+    <p class="eyebrow">The dossier</p>
+    <h2>Everything about Churros</h2>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ico">🐾</div><h3>Breed</h3><p>Golden Retriever, 3 years old, full-time good boy.</p></div>
+    <div class="card"><div class="ico">☀️</div><h3>Mood</h3><p>Permanently optimistic. Believes every doorbell is for him.</p></div>
+    <div class="card"><div class="ico">🎾</div><h3>Skills</h3><p>Fetch, sit, and detecting an open bag of chips from two rooms away.</p></div>
+    <div class="card"><div class="ico">🍖</div><h3>Favorite food</h3><p>Anything you're currently eating. Yes, that too.</p></div>
+    <div class="card"><div class="ico">😴</div><h3>Hobbies</h3><p>Napping in sunbeams, guarding the window, dreaming (legs twitch, confirmed).</p></div>
+    <div class="card"><div class="ico">💛</div><h3>Best trait</h3><p>Unconditionally happy to see you, every single time, no exceptions.</p></div>
+  </div>
+</section>
+
+<section id="fetch">
+  <div class="section-head">
+    <p class="eyebrow">Backyard</p>
+    <h2>Throw the ball</h2>
+  </div>
+  <div class="yard" id="yard">
+    <span class="yard-hint">click "play fetch" above</span>
+    <div class="ball" id="ballEl"></div>
+    <div class="runner" id="runnerEl">🐕</div>
+  </div>
+</section>
+
+<section id="treats">
+  <div class="section-head">
+    <p class="eyebrow">Snack time</p>
+    <h2>Toss him a treat</h2>
+  </div>
+  <div class="treat-row">
+    <div class="jar" id="jar" title="Give a treat">🍪</div>
+    <button class="action" id="treatBtn2">🦴 Toss Treat</button>
+  </div>
+</section>
+
+<section class="comfort">
+  <div class="comfort-card">
+    <div class="ico">🕯️</div>
+    <h2>For Churros's person</h2>
+    <p>Right now Churros is a little unwell — and that's hard, because so much of what makes a house feel warm is a wagging tail at the door.</p>
+    <p>You showing up here, checking in, giving belly rubs and treats even now — that's what love for a dog looks like. He feels your care, even on the days he doesn't feel like himself.</p>
+    <p>Be gentle with yourself too. Whatever the coming days look like, you're already doing right by him just by being here.</p>
+    <div class="comfort-signature">SENDING WARMTH TO YOU BOTH</div>
+  </div>
+</section>
+
+<footer>
+  <p>"He's not spoiled. He's well-loved."</p>
+  <span>CHURROS.EXE — ALWAYS WAGGING</span>
+</footer>
+
+<script>
+(function(){
+  const dogSvg = document.getElementById('dogSvg');
+  const tail = document.getElementById('tail');
+  const earL = document.getElementById('earL');
+  const earR = document.getElementById('earR');
+  const head = document.getElementById('head');
+  const mouth = document.getElementById('mouth');
+  const tongue = document.getElementById('tongue');
+  const browL = document.getElementById('browL');
+  const browR = document.getElementById('browR');
+  const speech = document.getElementById('speech');
+  const moodFill = document.getElementById('moodFill');
+  const moodWord = document.getElementById('moodWord');
+
+  const petCountEl = document.getElementById('petCount');
+  const treatCountEl = document.getElementById('treatCount');
+  const fetchCountEl = document.getElementById('fetchCount');
+
+  let mood = 55; // 0-100
+  let pets = 0, treats = 0, fetches = 0;
+  let wagSpeed = 1.4; // seconds per cycle, lower = faster
+  let wagAnim = null;
+
+  function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
+
+  function updateMood(delta){
+    mood = clamp(mood + delta, 0, 100);
+    moodFill.style.width = mood + '%';
+    let word = 'CONTENT';
+    if(mood > 85) word = 'ECSTATIC';
+    else if(mood > 65) word = 'HAPPY';
+    else if(mood > 40) word = 'CONTENT';
+    else if(mood > 20) word = 'SLEEPY';
+    else word = 'BORED';
+    moodWord.textContent = word;
+
+    // tongue shows when happy
+    tongue.style.opacity = mood > 60 ? '1' : '0';
+    // brows relax/lift with mood
+    const lift = clamp((mood-50)/10, -3, 3);
+    browL.setAttribute('transform', `translate(0, ${-lift})`);
+    browR.setAttribute('transform', `translate(0, ${-lift})`);
+
+    // wag speed scales with mood
+    wagSpeed = clamp(2.2 - (mood/100)*1.6, 0.5, 2.2);
+    restartWag();
+  }
+
+  function restartWag(){
+    tail.style.animation = 'none';
+    void tail.offsetWidth;
+    tail.style.animation = `wag ${wagSpeed}s ease-in-out infinite`;
+  }
+
+  // inject keyframes for wag since we vary duration dynamically
+  const styleTag = document.createElement('style');
+  styleTag.textContent = `
+    @keyframes wag {
+      0%,100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg); }
+    }
+    @keyframes earPerk {
+      0% { transform: translateY(0); }
+      30% { transform: translateY(-10px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes headBob {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-3deg); }
+    }
+  `;
+  document.head.appendChild(styleTag);
+  restartWag();
+
+  function showSpeech(text){
+    speech.textContent = text;
+    speech.classList.add('show');
+    clearTimeout(showSpeech._t);
+    showSpeech._t = setTimeout(()=> speech.classList.remove('show'), 1200);
+  }
+
+  function spawnHeart(x,y){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['💛','✨','🐾'][Math.floor(Math.random()*3)];
+    h.style.left = x + 'px';
+    h.style.top = y + 'px';
+    h.style.setProperty('--dx', (Math.random()*60-30) + 'px');
+    document.body.appendChild(h);
+    setTimeout(()=> h.remove(), 1200);
+  }
+
+  // tiny synth "woof"
+  function playWoof(){
+    try{
+      const ctx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(180, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.18);
+      g.gain.setValueAtTime(0.18, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.24);
+    }catch(e){ /* audio not available, ignore */ }
+  }
+
+  // --- petting ---
+  dogSvg.addEventListener('click', (e)=>{
+    pets++;
+    petCountEl.textContent = pets;
+    updateMood(4);
+    const rect = dogSvg.getBoundingClientRect();
+    const x = e.clientX || (rect.left + rect.width/2);
+    const y = e.clientY || (rect.top + rect.height/2);
+    spawnHeart(x, y);
+    head.style.animation = 'none';
+    void head.offsetWidth;
+    head.style.animation = 'headBob 0.5s ease';
+    if(pets === 1) showSpeech('Yay!');
+  });
+
+  // --- bark ---
+  document.getElementById('barkBtn').addEventListener('click', ()=>{
+    showSpeech('Woof!');
+    playWoof();
+    earL.style.animation = 'none'; earR.style.animation = 'none';
+    void earL.offsetWidth;
+    earL.style.animation = 'earPerk 0.5s ease';
+    earR.style.animation = 'earPerk 0.5s ease';
+    updateMood(2);
+  });
+
+  // --- treats ---
+  function giveTreat(originEl){
+    treats++;
+    treatCountEl.textContent = treats;
+    updateMood(8);
+    showSpeech('Nom nom!');
+
+    const fly = document.createElement('div');
+    fly.className = 'flying-treat';
+    fly.textContent = '🦴';
+    const originRect = (originEl || document.getElementById('treatBtnHero')).getBoundingClientRect();
+    const dogRect = dogSvg.getBoundingClientRect();
+    fly.style.left = originRect.left + originRect.width/2 + 'px';
+    fly.style.top = originRect.top + 'px';
+    document.body.appendChild(fly);
+    requestAnimationFrame(()=>{
+      fly.style.left = (dogRect.left + dogRect.width*0.5) + 'px';
+      fly.style.top = (dogRect.top + dogRect.height*0.55) + 'px';
+      fly.style.transform = 'scale(0.4) rotate(360deg)';
+    });
+    setTimeout(()=>{
+      fly.remove();
+      mouth.setAttribute('d','M182 230 Q200 222 218 230');
+      setTimeout(()=> mouth.setAttribute('d','M182 226 Q200 236 218 226'), 260);
+    }, 560);
+  }
+  document.getElementById('treatBtnHero').addEventListener('click', (e)=> giveTreat(e.currentTarget));
+  document.getElementById('treatBtn2').addEventListener('click', (e)=> giveTreat(e.currentTarget));
+  document.getElementById('jar').addEventListener('click', (e)=> giveTreat(e.currentTarget));
+
+  // --- fetch mini game ---
+  const ballEl = document.getElementById('ballEl');
+  const runnerEl = document.getElementById('runnerEl');
+  const yard = document.getElementById('yard');
+  let fetching = false;
+
+  function playFetch(){
+    if(fetching) return;
+    fetching = true;
+    fetches++;
+    fetchCountEl.textContent = fetches;
+    updateMood(6);
+    const yardWidth = yard.clientWidth;
+    const throwX = yardWidth - 70;
+
+    ballEl.style.transition = 'left 0.5s ease-out';
+    ballEl.style.left = throwX + 'px';
+
+    setTimeout(()=>{
+      runnerEl.style.transition = 'left 0.55s ease-in-out';
+      runnerEl.style.left = (throwX - 40) + 'px';
+    }, 150);
+
+    setTimeout(()=>{
+      showSpeech('Got it!');
+      ballEl.style.transition = 'left 0.5s ease-in';
+      ballEl.style.left = '70px';
+      runnerEl.style.transition = 'left 0.6s ease-in-out';
+      runnerEl.style.transform = 'scaleX(-1)';
+      runnerEl.style.left = '30px';
+    }, 850);
+
+    setTimeout(()=>{
+      ballEl.style.transition = 'left 0.4s ease-out';
+      ballEl.style.left = '20px';
+      runnerEl.style.transform = 'scaleX(1)';
+      runnerEl.style.left = '70px';
+      fetching = false;
+    }, 1500);
+  }
+  document.getElementById('fetchBtnHero').addEventListener('click', playFetch);
+
+  // init
+  updateMood(0);
+})();
+</script>
+</body>
+</html>
